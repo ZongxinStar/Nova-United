@@ -126,7 +126,7 @@
     const lineup = Array.isArray(match.lineup) ? match.lineup : [];
     const normalizedLineup = lineup.map(item => ({
       playerId: String(item.playerId || ""),
-      role: item.role === "starter" ? "starter" : "substitute",
+      role: ["starter", "substitute", "participant"].includes(item.role) ? item.role : "participant",
       goals: safeInt(item.goals),
       assists: safeInt(item.assists),
       captain: Boolean(item.captain),
@@ -147,9 +147,10 @@
       matchType: String(match.matchType || match["比赛类型"] || "").trim(),
       venue: String(match.venue || "").trim(),
       opponent: String(match.opponent || "").trim(),
-      opponentGoals: safeInt(match.opponentGoals),
+      scoreRecorded: match.scoreRecorded !== false,
+      opponentGoals: match.scoreRecorded === false ? null : safeInt(match.opponentGoals),
       notes: String(match.notes || "").trim(),
-      teamGoals: match.teamGoals == null ? null : safeInt(match.teamGoals),
+      teamGoals: match.scoreRecorded === false || match.teamGoals == null ? null : safeInt(match.teamGoals),
       guestScorers: Array.isArray(match.guestScorers)
         ? match.guestScorers.map(item => ({
           name: String(item?.name || "").trim(),
@@ -276,6 +277,7 @@
   }
 
   function teamGoals(match) {
+    if (match.scoreRecorded === false) return null;
     if (match.teamGoals != null) return safeInt(match.teamGoals);
     return match.lineup.reduce((sum, item) => sum + safeInt(item.goals), 0);
   }
@@ -298,8 +300,12 @@
   }
 
   function seasonRecord(matches = data.matches) {
-    const record = { played: matches.length, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0 };
+    const record = { played: matches.length, unscored: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDifference: 0 };
     matches.forEach(match => {
+      if (match.scoreRecorded === false) {
+        record.unscored += 1;
+        return;
+      }
       const goals = teamGoals(match);
       record.goalsFor += goals;
       record.goalsAgainst += match.opponentGoals;
@@ -318,6 +324,7 @@
       ["进球", record.goalsFor], ["失球", record.goalsAgainst],
       ["净胜球", record.goalDifference > 0 ? `+${record.goalDifference}` : record.goalDifference]
     ];
+    if (record.unscored > 0) items.push(["不计比分", record.unscored]);
     grid.innerHTML = items.map(([label, value]) =>
       `<div class="season-record-item"><strong>${value}</strong><span>${label}</span></div>`
     ).join("");
@@ -712,19 +719,23 @@
     const matches = [...data.matches].sort((a, b) => matchSortKey(b).localeCompare(matchSortKey(a)));
     container.innerHTML = matches.length ? matches.map(match => {
       const goals = teamGoals(match);
-      const result = goals > match.opponentGoals ? "win" : goals < match.opponentGoals ? "loss" : "draw";
-      const resultLabel = result === "win" ? "胜" : result === "loss" ? "负" : "平";
+      const result = match.scoreRecorded === false ? "unscored"
+        : goals > match.opponentGoals ? "win" : goals < match.opponentGoals ? "loss" : "draw";
+      const resultLabel = result === "unscored" ? "不计比分" : result === "win" ? "胜" : result === "loss" ? "负" : "平";
+      const scoreLabel = result === "unscored" ? "— : —" : `${goals} : ${match.opponentGoals}`;
       const starters = match.lineup.filter(item => item.role === "starter");
       const substitutes = match.lineup.filter(item => item.role === "substitute");
+      const participants = match.lineup.filter(item => item.role === "participant");
       const matchSeason = seasonKeyForDate(match.date);
       const list = entries => entries.length ? entries.map(item => playerLabel(item, playerMap, matchSeason)).join("、") : "暂无";
       return `<article class="match-card" data-result="${result}">
         <div class="match-meta"><span>${escapeHTML(formatDate(match.date))}${match.time ? ` · ${escapeHTML(match.time)}` : ""}${match.matchType ? ` · ${escapeHTML(match.matchType)}` : ""}</span><span class="match-result">${resultLabel}</span></div>
-        <div class="match-scoreline"><h3>Nova United <span>vs</span> ${escapeHTML(match.opponent || "对手待定")}</h3><div class="match-score">${goals} : ${match.opponentGoals}</div></div>
+        <div class="match-scoreline"><h3>Nova United <span>vs</span> ${escapeHTML(match.opponent || "对手待定")}</h3><div class="match-score">${scoreLabel}</div></div>
         <div class="match-details">
           <div class="match-detail-row"><b>比赛地点</b><span>${escapeHTML(match.venue || "地点待定")}</span></div>
-          <div class="match-detail-row"><b>首发球员</b><span>${list(starters)}</span></div>
-          <div class="match-detail-row"><b>替补球员</b><span>${list(substitutes)}</span></div>
+          ${starters.length || !participants.length ? `<div class="match-detail-row"><b>首发球员</b><span>${list(starters)}</span></div>` : ""}
+          ${substitutes.length || !participants.length ? `<div class="match-detail-row"><b>替补球员</b><span>${list(substitutes)}</span></div>` : ""}
+          ${participants.length ? `<div class="match-detail-row"><b>出场球员</b><span>${list(participants)}</span></div>` : ""}
           <div class="match-detail-row"><b>进球</b><span>${eventList(match, "goals", "球", playerMap)}</span></div>
           <div class="match-detail-row"><b>助攻</b><span>${eventList(match, "assists", "次", playerMap)}</span></div>
           ${match.notes ? `<div class="match-detail-row"><b>比赛备注</b><span>${escapeHTML(match.notes)}</span></div>` : ""}
@@ -800,7 +811,7 @@
       const number = seasonNumber(player, season);
       return `<div class="lineup-row" data-player-id="${escapeHTML(player.id)}">
         <div class="lineup-player"><span>${escapeHTML(player.name)}</span><small>${number == null ? "号码待定" : `#${number}`}${positions ? ` · ${escapeHTML(positions)}` : ""}</small></div>
-        <label>出场身份<select data-field="role"><option value="none"${item.role === "none" ? " selected" : ""}>未出场</option><option value="starter"${item.role === "starter" ? " selected" : ""}>首发</option><option value="substitute"${item.role === "substitute" ? " selected" : ""}>替补</option></select></label>
+        <label>出场身份<select data-field="role"><option value="none"${item.role === "none" ? " selected" : ""}>未出场</option><option value="starter"${item.role === "starter" ? " selected" : ""}>首发</option><option value="substitute"${item.role === "substitute" ? " selected" : ""}>替补</option><option value="participant"${item.role === "participant" ? " selected" : ""}>出场（未区分首替）</option></select></label>
         <label>进球<input data-field="goals" type="number" min="0" value="${safeInt(item.goals)}"></label>
         <label>助攻<input data-field="assists" type="number" min="0" value="${safeInt(item.assists)}"></label>
         <label class="lineup-flag"><input data-field="captain" type="checkbox"${item.captain ? " checked" : ""}>队长</label>
@@ -843,7 +854,7 @@
       return `<tr><td>${escapeHTML(player.name)}</td><td>${escapeHTML(seasonRecordLabel(player, PREVIOUS_SEASON))}</td><td>${escapeHTML(seasonRecordLabel(player, CURRENT_SEASON))}</td><td>${escapeHTML(positionLabel(player) || "—")}</td><td>${player.photo ? "已设置" : "—"}</td><td>${player.appearances}</td><td>${player.goals}</td><td>${player.assists}</td><td><div class="row-actions"><button type="button" data-player-edit="${index}">编辑</button>${canDepart ? `<button type="button" data-player-depart="${index}">移出本赛季</button>` : ""}<button type="button" data-player-delete="${index}">永久删除</button></div></td></tr>`;
     }).join("") : '<tr><td colspan="9">暂无球员</td></tr>';
     const matchList = document.getElementById("manager-match-list");
-    matchList.innerHTML = data.matches.length ? data.matches.map((match, index) => `<tr><td>${escapeHTML(match.date || "—")} ${escapeHTML(match.time || "")}</td><td>${escapeHTML(match.matchType || "—")}</td><td>${escapeHTML(match.opponent || "—")}</td><td>${teamGoals(match)} : ${match.opponentGoals}</td><td>${escapeHTML(match.venue || "—")}</td><td><div class="row-actions"><button type="button" data-match-edit="${index}">编辑</button><button type="button" data-match-delete="${index}">删除</button></div></td></tr>`).join("") : '<tr><td colspan="6">暂无比赛记录</td></tr>';
+    matchList.innerHTML = data.matches.length ? data.matches.map((match, index) => `<tr><td>${escapeHTML(match.date || "—")} ${escapeHTML(match.time || "")}</td><td>${escapeHTML(match.matchType || "—")}</td><td>${escapeHTML(match.opponent || "—")}</td><td>${match.scoreRecorded === false ? "不计比分" : `${teamGoals(match)} : ${match.opponentGoals}`}</td><td>${escapeHTML(match.venue || "—")}</td><td><div class="row-actions"><button type="button" data-match-edit="${index}">编辑</button><button type="button" data-match-delete="${index}">删除</button></div></td></tr>`).join("") : '<tr><td colspan="6">暂无比赛记录</td></tr>';
     if (editingMatchIndex < 0) renderLineupEditor();
   }
 
@@ -876,10 +887,18 @@
     document.getElementById("cancel-edit").hidden = true;
   }
 
+  function updateMatchScoreMode() {
+    if (!matchForm) return;
+    const unscored = Boolean(matchForm.elements.unscored?.checked);
+    matchForm.elements.opponentGoals.disabled = unscored;
+    matchForm.elements.opponentGoals.required = !unscored;
+  }
+
   function resetMatchForm() {
     if (!matchForm) return;
     matchForm.reset();
     matchForm.elements.opponentGoals.value = 0;
+    updateMatchScoreMode();
     editingMatchIndex = -1;
     document.getElementById("save-match").textContent = "添加比赛";
     document.getElementById("cancel-match-edit").hidden = true;
@@ -1071,12 +1090,14 @@
       updateCalculatedGoals();
     });
 
+    matchForm.elements.unscored?.addEventListener("change", updateMatchScoreMode);
+
     matchForm.addEventListener("submit", event => {
       event.preventDefault();
       try {
         const lineup = collectLineup();
         if (!data.players.length) throw new Error("请先添加球员");
-        if (!lineup.length) throw new Error("请至少选择一名首发或替补球员");
+        if (!lineup.length) throw new Error("请至少选择一名出场球员");
         const match = normalizeMatch({
           id: editingMatchIndex >= 0 ? data.matches[editingMatchIndex].id : undefined,
           date: matchForm.elements.date.value,
@@ -1084,6 +1105,9 @@
           matchType: matchForm.elements.matchType.value,
           venue: matchForm.elements.venue.value,
           opponent: matchForm.elements.opponent.value,
+          scoreRecorded: matchForm.elements.unscored
+            ? !matchForm.elements.unscored.checked
+            : editingMatchIndex >= 0 ? data.matches[editingMatchIndex].scoreRecorded : true,
           opponentGoals: matchForm.elements.opponentGoals.value,
           notes: editingMatchIndex >= 0 ? data.matches[editingMatchIndex].notes : "",
           lineup
@@ -1108,7 +1132,9 @@
         matchForm.elements.matchType.value = match.matchType;
         matchForm.elements.venue.value = match.venue;
         matchForm.elements.opponent.value = match.opponent;
-        matchForm.elements.opponentGoals.value = match.opponentGoals;
+        matchForm.elements.opponentGoals.value = match.opponentGoals ?? 0;
+        if (matchForm.elements.unscored) matchForm.elements.unscored.checked = match.scoreRecorded === false;
+        updateMatchScoreMode();
         renderLineupEditor(match.lineup, seasonKeyForDate(match.date));
         document.getElementById("save-match").textContent = "保存比赛修改";
         document.getElementById("cancel-match-edit").hidden = false;

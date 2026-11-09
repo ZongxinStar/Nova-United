@@ -1657,6 +1657,52 @@ window.NOVA_DATA = {
           "goalkeeper": false
         }
       ]
+    },
+    {
+      "id": "match-20261108-shero-friendly-gaoxin",
+      "date": "2026-11-08",
+      "time": "",
+      "matchType": "友谊赛",
+      "venue": "高新校区操场",
+      "opponent": "Shero",
+      "scoreRecorded": false,
+      "opponentGoals": null,
+      "teamGoals": null,
+      "notes": "NOVA球员莅临高新指导Shero，尹宗鑫梅开二度。本场不计比分，仅记录球员个人数据。",
+      "lineup": [
+        {
+          "playerId": "yin-zongxin",
+          "role": "participant",
+          "goals": 2,
+          "assists": 0,
+          "captain": false,
+          "goalkeeper": false
+        },
+        {
+          "playerId": "wu-qianhe",
+          "role": "participant",
+          "goals": 0,
+          "assists": 0,
+          "captain": false,
+          "goalkeeper": false
+        },
+        {
+          "playerId": "player-20260911-yang-tianhao",
+          "role": "participant",
+          "goals": 0,
+          "assists": 0,
+          "captain": false,
+          "goalkeeper": false
+        },
+        {
+          "playerId": "player-1788480314719-11-th2iv",
+          "role": "participant",
+          "goals": 0,
+          "assists": 0,
+          "captain": false,
+          "goalkeeper": false
+        }
+      ]
     }
   ],
   "futureMatches": [
@@ -1685,7 +1731,7 @@ window.NOVA_DATA = {
             "goals": 1
           }
         ],
-        "basis": "上次交锋是2026年5月9日，Nova以2:5负于重温旧梦，历史交锋需要重视。Nova本赛季已录入的三场友谊赛全部获胜，共进18球、失6球，尹宗鑫连续三场各进两球，李星逸最近一场贡献一球一助攻，因此本次预计比上次更接近。暂将Nova与重温旧梦的预期进球主观估计为3.2与3.5，并用独立泊松模型换算胜平负概率；比分倾向Nova 3:4惜败，预测尹宗鑫两球、李星逸一球。对手近期状态和双方11月30日的阵容尚未确认，不同比赛性质与对手的结果也不能直接比较，此预测是小样本下的粗略参考。"
+        "basis": "上次交锋是2026年5月9日，Nova以2:5负于重温旧梦，历史交锋需要重视。Nova本赛季已录入的三场计比分友谊赛全部获胜，共进18球、失6球，尹宗鑫连续三场各进两球，李星逸最近一场贡献一球一助攻，因此本次预计比上次更接近。暂将Nova与重温旧梦的预期进球主观估计为3.2与3.5，并用独立泊松模型换算胜平负概率；比分倾向Nova 3:4惜败，预测尹宗鑫两球、李星逸一球。对手近期状态和双方11月30日的阵容尚未确认，不同比赛性质与对手的结果也不能直接比较，此预测是小样本下的粗略参考。"
       }
     },
     {
@@ -1717,7 +1763,7 @@ window.NOVA_DATA = {
             "goals": 1
           }
         ],
-        "basis": "已录入的三次交锋分别为1:1、5:4、9:3，Nova近期对阵Oldream占优。本赛季已录入三场友谊赛全胜，共进18球、失6球，尹宗鑫连续三场各进两球。考虑到上次9:3未必能重现，保守估计Nova与Oldream的预期进球分别为4.5和2.5，以独立泊松模型换算胜平负概率，预测Nova 4:2获胜；若相关球员出场，预计尹宗鑫两球、丁想和李星逸各一球。比赛日期、开球时间、地点及双方阵容均待定，预测仅依据现有少量记录。"
+        "basis": "已录入的三次交锋分别为1:1、5:4、9:3，Nova近期对阵Oldream占优。本赛季已录入三场计比分友谊赛全胜，共进18球、失6球，尹宗鑫连续三场各进两球。考虑到上次9:3未必能重现，保守估计Nova与Oldream的预期进球分别为4.5和2.5，以独立泊松模型换算胜平负概率，预测Nova 4:2获胜；若相关球员出场，预计尹宗鑫两球、丁想和李星逸各一球。比赛日期、开球时间、地点及双方阵容均待定，预测仅依据现有少量记录。"
       }
     },
     {

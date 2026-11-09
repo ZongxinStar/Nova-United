@@ -69,16 +69,17 @@
           <div class="form-field"><label for="match-venue">比赛地点</label><input id="match-venue" name="venue" placeholder="例如：东区操场"></div>
           <div class="form-field"><label for="match-opponent">对手球队</label><input id="match-opponent" name="opponent" required placeholder="例如：银河 FC"></div>
           <div class="form-field"><label for="opponent-goals">对手进球</label><input id="opponent-goals" name="opponentGoals" type="number" min="0" value="0" required></div>
+          <div class="form-field"><label class="lineup-flag" for="match-unscored"><input id="match-unscored" name="unscored" type="checkbox">不计比分（仅记录球员数据）</label></div>
         </div>
         <div class="lineup-heading"><h4>选择出场球员并记录数据</h4><p>每场最多设置一名队长和一名门将</p></div>
         <div class="lineup-editor" id="lineup-editor"></div>
-        <div class="match-form-footer"><div class="auto-score">Nova United 本场进球：<strong id="calculated-team-goals">0</strong></div><div><button class="button button-primary" id="save-match" type="submit">添加比赛</button><button class="button" id="cancel-match-edit" type="button" hidden>取消编辑</button></div></div>
+        <div class="match-form-footer"><div class="auto-score">球员进球合计：<strong id="calculated-team-goals">0</strong></div><div><button class="button button-primary" id="save-match" type="submit">添加比赛</button><button class="button" id="cancel-match-edit" type="button" hidden>取消编辑</button></div></div>
       </form>
       <div class="table-wrap"><table class="manager-table"><thead><tr><th>日期时间</th><th>比赛类型</th><th>对手</th><th>比分</th><th>地点</th><th>操作</th></tr></thead><tbody id="manager-match-list"></tbody></table></div>
       <p class="manager-status" id="match-status" role="status" aria-live="polite">可以添加第一场或下一场比赛。</p>
     </section>
   </main>
   <footer><div class="footer-brand">NOVA UNITED</div><p>球队官网 · 数据持续更新</p></footer>
-  <script src="data.js?v=20260914-season-numbers-4"></script><script src="app.js?v=20260911-season-roster-5"></script>
+  <script src="data.js?v=20261109-gaoxin-shero"></script><script src="app.js?v=20261109-unscored-matches"></script>
 </body>
 </html>
