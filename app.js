@@ -232,7 +232,7 @@
     </div>`;
   }
 
-  function normalizeUpcomingMatch(match, index) {
+  function normalizeUpcomingMatch(match, index, playerIds) {
     const rawPrediction = match?.prediction;
     const prediction = rawPrediction && typeof rawPrediction === "object" ? {
       outcome: String(rawPrediction.outcome || "").trim(),
@@ -250,6 +250,9 @@
     } : null;
     return {
       id: String(match.id || makeId("upcoming-match", index)),
+      knownStarters: Array.isArray(match.knownStarters)
+        ? [...new Set(match.knownStarters.map(String))].filter(id => playerIds.has(id))
+        : [],
       date: String(match.date || ""),
       time: String(match.time || ""),
       matchType: String(match.matchType || match["比赛类型"] || "").trim(),
@@ -267,7 +270,7 @@
       ? raw.matches.map((match, index) => normalizeMatch(match, index, playerIds))
       : [];
     const futureMatches = Array.isArray(raw?.futureMatches)
-      ? raw.futureMatches.map(normalizeUpcomingMatch)
+      ? raw.futureMatches.map((match, index) => normalizeUpcomingMatch(match, index, playerIds))
       : [];
     return { team, players, matches, futureMatches };
   }
@@ -687,6 +690,7 @@
     if (!container) return;
     const matchSortKey = match => `${match.date || "9999-12-31"}T${match.time || "23:59"}`;
     const matches = [...data.futureMatches].sort((a, b) => matchSortKey(a).localeCompare(matchSortKey(b)));
+    const playerMap = new Map(data.players.map(player => [player.id, player]));
     container.innerHTML = matches.length ? matches.map(match => {
       const prediction = match.prediction;
       const predictedScorers = prediction?.scorers.length
@@ -705,6 +709,7 @@
         <div class="match-details">
           <div class="match-detail-row"><b>比赛地点</b><span>${escapeHTML(match.venue || "地点待定")}</span></div>
           <div class="match-detail-row"><b>开球时间</b><span>${escapeHTML(match.time || "待定")}</span></div>
+          ${match.knownStarters.length ? `<div class="match-detail-row"><b>已知首发（${match.knownStarters.length}人）</b><span>${match.knownStarters.map(id => escapeHTML(playerMap.get(id).name)).join("、")}</span></div>` : ""}
         </div>
         ${predictionPanel}
       </article>`;
