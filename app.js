@@ -250,6 +250,7 @@
     } : null;
     return {
       id: String(match.id || makeId("upcoming-match", index)),
+      status: match.status === "prediction-only" ? "prediction-only" : "scheduled",
       knownStarters: Array.isArray(match.knownStarters)
         ? [...new Set(match.knownStarters.map(String))].filter(id => playerIds.has(id))
         : [],
@@ -692,6 +693,7 @@
     const matches = [...data.futureMatches].sort((a, b) => matchSortKey(a).localeCompare(matchSortKey(b)));
     const playerMap = new Map(data.players.map(player => [player.id, player]));
     container.innerHTML = matches.length ? matches.map(match => {
+      const predictionOnly = match.status === "prediction-only";
       const prediction = match.prediction;
       const predictedScorers = prediction?.scorers.length
         ? prediction.scorers.map(item => `${escapeHTML(item.name)} × ${item.goals}球`).join("、")
@@ -704,12 +706,12 @@
         <p>${escapeHTML(prediction.basis || "根据现有比赛数据生成")} · 仅供娱乐</p>
       </aside>` : "";
       return `<article class="match-card upcoming-match-card" data-result="upcoming">
-        <div class="match-meta"><span>${escapeHTML(formatDate(match.date))}${match.matchType ? ` · ${escapeHTML(match.matchType)}` : ""}</span><span class="match-result upcoming-status">待开赛</span></div>
-        <div class="match-scoreline"><h3>Nova United <span>vs</span> ${escapeHTML(match.opponent || "对手待定")}</h3><div class="upcoming-kickoff">${escapeHTML(match.time || "时间待定")}</div></div>
+        <div class="match-meta"><span>${predictionOnly ? "历史预测" : escapeHTML(formatDate(match.date))}${match.matchType ? ` · ${escapeHTML(match.matchType)}` : ""}</span><span class="match-result upcoming-status">${predictionOnly ? "仅保留预测" : "待开赛"}</span></div>
+        <div class="match-scoreline"><h3>Nova United <span>vs</span> ${escapeHTML(match.opponent || "对手待定")}</h3><div class="upcoming-kickoff">${predictionOnly ? "未安排比赛" : escapeHTML(match.time || "时间待定")}</div></div>
         <div class="match-details">
           <div class="match-detail-row"><b>比赛地点</b><span>${escapeHTML(match.venue || "地点待定")}</span></div>
-          <div class="match-detail-row"><b>开球时间</b><span>${escapeHTML(match.time || "待定")}</span></div>
-          ${match.knownStarters.length ? `<div class="match-detail-row"><b>已知首发（${match.knownStarters.length}人）</b><span>${match.knownStarters.map(id => escapeHTML(playerMap.get(id).name)).join("、")}</span></div>` : ""}
+          <div class="match-detail-row"><b>开球时间</b><span>${predictionOnly ? "未安排" : escapeHTML(match.time || "待定")}</span></div>
+          ${match.knownStarters.length ? `<div class="match-detail-row"><b>${predictionOnly ? "原定首发" : "已知首发"}（${match.knownStarters.length}人）</b><span>${match.knownStarters.map(id => escapeHTML(playerMap.get(id).name)).join("、")}</span></div>` : ""}
         </div>
         ${predictionPanel}
       </article>`;
