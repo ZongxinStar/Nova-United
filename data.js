@@ -1703,6 +1703,19 @@ window.NOVA_DATA = {
           "goalkeeper": false
         }
       ]
+    },
+    {
+      "id": "match-20261202-hebaojidian-friendly",
+      "date": "2026-12-02",
+      "time": "16:00",
+      "matchType": "友谊赛",
+      "venue": "西区操场",
+      "opponent": "核爆绩点队",
+      "scoreRecorded": true,
+      "teamGoals": 0,
+      "opponentGoals": 5,
+      "lineup": [],
+      "notes": "比赛遇雨，Nova队员整体表现不佳，最终0:5告负。出场阵容待补充。"
     }
   ],
   "futureMatches": [
@@ -1777,42 +1790,6 @@ window.NOVA_DATA = {
           }
         ],
         "basis": "上次交锋为2026年9月11日，Nova以5:1击败26雏鹰杯化院队伍。截至10月14日已完整录入的三场本赛季友谊赛全部获胜，共进18球、失6球。尹宗鑫在这三场比赛均打入两球，11月8日在高新校区对Shero的友谊赛中又梅开二度，个人进球状态延续。考虑到对手阵容和近期状态未知，暂保守估计Nova与化院队的预期进球为4.3和1.7，使用独立泊松模型换算胜平负概率，预测Nova 4:1获胜；若相关球员出场，预计尹宗鑫两球，丁想、李星逸各一球。日期、开球时间、地点及双方阵容待定，以上为小样本下的粗略预测。"
-      }
-    },
-    {
-      "id": "upcoming-20261202-hebaojidian-friendly",
-      "date": "2026-12-02",
-      "time": "16:00",
-      "matchType": "友谊赛",
-      "venue": "西区操场",
-      "opponent": "核爆绩点队",
-      "prediction": {
-        "outcome": "Nova United 胜（娱乐预测）",
-        "teamGoals": 5,
-        "opponentGoals": 3,
-        "expectedGoals": {
-          "team": 4.6,
-          "opponent": 3
-        },
-        "scorers": [
-          {
-            "name": "尹宗鑫",
-            "goals": 2
-          },
-          {
-            "name": "丁想",
-            "goals": 1
-          },
-          {
-            "name": "忆蓝",
-            "goals": 1
-          },
-          {
-            "name": "吴骞翮",
-            "goals": 1
-          }
-        ],
-        "basis": "核爆绩点队实力不详，目前没有其战绩、阵容或双方交锋资料。这次纯作娱乐预测：假设双方打出一场进球较多的比赛，主观给出Nova与对手的预期进球4.6和3.0，猜Nova 5:3取胜。预计尹宗鑫两球，丁想、忆蓝、吴骞翮各一球；上述人选仅是假设，双方本场阵容尚未确认。胜平负概率由这些假设进球期望按独立泊松模型换算，不代表对该队实力的实际评估。"
       }
     }
   ]
